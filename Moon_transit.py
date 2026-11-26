@@ -14,28 +14,18 @@ import emcee
 
 #     return H - depth * np.clip((half_dur - x) / ingress, 0.0, 1.0)
 
-def transit_model(t, t0, P, H, depth, T_dur, T_flat):
-
-    t = np.asarray(t, dtype=float)
-
-    if P <= 0 or T_dur <= 0 or T_flat < 0 or T_flat > T_dur:
-        return np.full_like(t, np.nan)
-
-    n = np.round((t - t0) / P)
-    transit_center = t0 + n * P
-
-    dt = t - transit_center
-    x = np.abs(dt)
-
-    half_dur = T_dur / 2.0
-    half_flat = T_flat / 2.0
-    ingress = half_dur - half_flat
-
-    # T_flat == T_dur: top-hat transit
+def trapezoid_model(phase, H, depth, T_dur, T_flat,t0=0.0):
+    ingress_duration = (T_dur - T_flat) / 2.0 # downward slope duration
+    engress_duration = (T_dur - T_flat) / 2.0 # upward slope duration
+    x = np.abs((phase - t0 + 0.5) % 1.0 - 0.5) # Calculate the absolute phase difference from the transit center
+    
+    half_duration = T_dur / 2.0 # Half of the total transit duration
+    half_flat = T_flat / 2.0 # Half of the flat bottom duration
+    ingress = half_duration - half_flat # Start of the ingress phase
+    
     if ingress <= 0:
-        return np.where(x <= half_dur, H - depth, H)
-
-    return H - depth * np.clip((half_dur - x) / ingress, 0.0, 1.0)
+        return np.where(x <= half_duration, H - depth, H)
+    return H - depth * np.clip((half_duration - x) / ingress, 0.0, 1.0)
 
 def log_likelihood_ta(params, t, flux, flux_err):
     t0, P, H, depth, T_dur, T_flat = params
