@@ -434,5 +434,3 @@ def injection_recovery(t,flux,flux_err,P,t0,depth,T_dur,T_flat,moon_masses,moon_
     fpr=false_positives/max(1,no_moon_trials)
     print("Hill-stable maximum moon period (days):",pmax,"No-moon false-positive rate:",fpr)
     return {"recovery":recovery,"false_positive_rate":fpr,"hill_period_max_days":pmax}
-def plot_corner(sampler, burn_in=1000, param_names=None):
-    import corner
