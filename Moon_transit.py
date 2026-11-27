@@ -7,18 +7,6 @@ G_SI = 6.67430e-11
 DAY_S = 86400.0
 rng = np.random.default_rng()
 
-# def trapezoid_model(phase, H, depth, T_dur, T_flat, t0=0.0):
-#     x = np.abs((phase - t0 + 0.5) % 1.0 - 0.5);
-
-#     half_dur, half_flat = T_dur / 2.0, T_flat / 2.0
-#     ingress = half_dur - half_flat
-
-#     # T_flat == T_dur: top-hat transit
-#     if ingress <= 0:
-#         return np.where(x <= half_dur, H - depth, H)
-
-#     return H - depth * np.clip((half_dur - x) / ingress, 0.0, 1.0)
-
 def trapezoid_model(phase, H, depth, T_dur, T_flat,t0=0.0):
     ingress_duration = (T_dur - T_flat) / 2.0 # downward slope duration
     engress_duration = (T_dur - T_flat) / 2.0 # upward slope duration
